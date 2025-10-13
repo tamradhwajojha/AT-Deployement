@@ -24,6 +24,8 @@ app.use(cors({
     'http://localhost:5176',
     'http://localhost:5177',
     'http://localhost:3000',
+    'https://at-deployement-rays.vercel.app',
+    'https://at-deployement-onx1.vercel.app',
     process.env.FRONTEND_URL
   ].filter(Boolean),
   credentials: true,

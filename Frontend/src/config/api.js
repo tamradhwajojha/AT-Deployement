@@ -5,6 +5,11 @@ export const API_CONFIG = {
   RETRY_ATTEMPTS: 3,
 };
 
+// Debug logging for API URL
+console.log('API Base URL:', API_CONFIG.BASE_URL);
+console.log('Environment:', import.meta.env.MODE);
+console.log('VITE_API_URL:', import.meta.env.VITE_API_URL);
+
 // Environment-specific configurations
 export const getApiConfig = () => {
   const isDevelopment = import.meta.env.DEV;
