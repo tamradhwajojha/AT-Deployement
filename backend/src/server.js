@@ -38,6 +38,22 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/platforms', platformRoutes);
 
+// Root endpoint for Vercel deployment
+app.get('/', (req, res) => {
+  res.json({ 
+    status: 'OK', 
+    message: 'Activity Tracker API is running',
+    version: '1.0.0',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth',
+      users: '/api/users',
+      platforms: '/api/platforms'
+    },
+    timestamp: new Date().toISOString()
+  });
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ 
@@ -52,14 +68,20 @@ app.use(errorHandler);
 
 // Database connection
 const connectDB = require('./config/database');
-connectDB();
 
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📊 Activity Tracker Backend API`);
-  console.log(`🌐 Health check: http://localhost:${PORT}/api/health`);
-});
+// Only start server if not in Vercel environment
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+  connectDB();
+  
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running on port ${PORT}`);
+    console.log(`📊 Activity Tracker Backend API`);
+    console.log(`🌐 Health check: http://localhost:${PORT}/api/health`);
+  });
+} else {
+  // In Vercel, connect to database on first request
+  connectDB();
+}
 
 module.exports = app;
