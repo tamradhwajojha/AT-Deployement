@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codeforces Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .loading { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 20px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Codeforces Integration Debug Test</h1>
+        
+        <div class="test-section">
+            <h2>Test 1: Direct API Call</h2>
+            <button onclick="testDirectAPI()">Test API for ayush118</button>
+            <div id="api-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 2: Frontend Route Test</h2>
+            <button onclick="testFrontendRoute()">Test Frontend Route</button>
+            <div id="frontend-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Test 3: Authentication Test</h2>
+            <button onclick="testAuth()">Test Authentication</button>
+            <div id="auth-result"></div>
+        </div>
+
+        <div class="test-section">
+            <h2>Instructions</h2>
+            <ol>
+                <li>Make sure your backend is running on port 3002</li>
+                <li>Make sure your frontend is running on port 5173</li>
+                <li>Click the test buttons above to debug the issue</li>
+                <li>Check the browser console for any errors</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        async function testDirectAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.innerHTML = '<div class="loading">Testing API...</div>';
+            
+            try {
+                const response = await fetch('http://localhost:3002/api/platforms/codeforces/profile/ayush118');
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ API Working!</h3>
+                            <p><strong>Username:</strong> ${data.data.username}</p>
+                            <p><strong>Rating:</strong> ${data.data.rating}</p>
+                            <p><strong>Rank:</strong> ${data.data.rank}</p>
+                            <p><strong>Problems Solved:</strong> ${data.data.totalSolved}</p>
+                            <pre>${JSON.stringify(data.data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ API Error</h3>
+                            <p>${data.message}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Network Error</h3>
+                        <p>${error.message}</p>
+                        <p>Make sure backend is running on port 3002</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testFrontendRoute() {
+            const resultDiv = document.getElementById('frontend-result');
+            resultDiv.innerHTML = '<div class="loading">Testing Frontend Route...</div>';
+            
+            try {
+                // Test if we can access the frontend route
+                const response = await fetch('http://localhost:5173/codeforces/ayush118');
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ Frontend Route Accessible</h3>
+                            <p>Frontend is running and route is accessible</p>
+                            <p><a href="http://localhost:5173/codeforces/ayush118" target="_blank">Open Codeforces Profile Page</a></p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ Frontend Route Error</h3>
+                            <p>Status: ${response.status}</p>
+                            <p>Make sure frontend is running on port 5173</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Frontend Error</h3>
+                        <p>${error.message}</p>
+                        <p>Make sure frontend is running on port 5173</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function testAuth() {
+            const resultDiv = document.getElementById('auth-result');
+            resultDiv.innerHTML = '<div class="loading">Testing Authentication...</div>';
+            
+            try {
+                // Check if user is logged in
+                const token = localStorage.getItem('authToken');
+                
+                if (!token) {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ Not Logged In</h3>
+                            <p>You need to be logged in to access the profile page</p>
+                            <p><a href="http://localhost:5173" target="_blank">Go to Login Page</a></p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Test authentication
+                const response = await fetch('http://localhost:3002/api/users/profile', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ Authentication Working!</h3>
+                            <p><strong>User:</strong> ${data.user.username}</p>
+                            <p><strong>Email:</strong> ${data.user.email}</p>
+                            <p><strong>Codeforces Username:</strong> ${data.user.platforms?.codeforces?.username || 'Not set'}</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ Authentication Error</h3>
+                            <p>${data.message}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Auth Test Error</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Auto-run tests on page load
+        window.onload = function() {
+            testDirectAPI();
+        };
+    </script>
+</body>
+</html>
