@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { Analytics } from '@vercel/analytics/react';
 import { useAuth } from './hooks/useAuth';
 import Navbar from './components/Layout/Navbar';
 import Footer from './components/Layout/Footer';
@@ -51,6 +52,7 @@ function App() {
                 </Routes>
             </main>
             <Footer />
+            <Analytics />
         </div>
     );
 }
